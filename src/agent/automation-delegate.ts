@@ -1,4 +1,4 @@
-import { Ed25519Keypair } from "@socialproof/myso/keypairs/ed25519";
+import { MLDSA65Keypair } from "@socialproof/myso/keypairs/mldsa65";
 
 const ENVELOPE_VERSION = 1;
 const HKDF_INFO = "myso-automation-delegate-v1";
@@ -81,7 +81,7 @@ export function parseMyDataEncryptionKeys(value: unknown): MyDataEncryptionKey[]
 export async function generateAutomationDelegateSeed(): Promise<AutomationDelegateSeed> {
     const seed = crypto.getRandomValues(new Uint8Array(32));
     try {
-        const keypair = Ed25519Keypair.fromSecretKey(seed);
+        const keypair = MLDSA65Keypair.fromSecretKey(seed);
         return {
             seed,
             publicKey: keypair.getPublicKey().toRawBytes(),

@@ -1,6 +1,7 @@
 import { MultiSigPublicKey } from "@socialproof/myso/multisig";
 import type { PublicKey } from "@socialproof/myso/cryptography";
 import { Ed25519PublicKey } from "@socialproof/myso/keypairs/ed25519";
+import { MLDSA65PublicKey } from "@socialproof/myso/keypairs/mldsa65";
 import { Secp256k1PublicKey } from "@socialproof/myso/keypairs/secp256k1";
 import { Secp256r1PublicKey } from "@socialproof/myso/keypairs/secp256r1";
 import { PasskeyPublicKey } from "@socialproof/myso/keypairs/passkey";
@@ -62,7 +63,7 @@ export function resolveMySoAccountPublicKey(account: {
   publicKey: Uint8Array;
 }): PublicKey {
   const candidates: PublicKey[] = [];
-  for (const KeyType of [Ed25519PublicKey, Secp256k1PublicKey, Secp256r1PublicKey, PasskeyPublicKey, ZkLoginPublicIdentifier]) {
+  for (const KeyType of [MLDSA65PublicKey, Ed25519PublicKey, Secp256k1PublicKey, Secp256r1PublicKey, PasskeyPublicKey, ZkLoginPublicIdentifier]) {
     try {
       candidates.push(new KeyType(account.publicKey));
     } catch {

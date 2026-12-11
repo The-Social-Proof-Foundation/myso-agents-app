@@ -34,7 +34,7 @@
 		"@socialproof/dapp-kit": "0.0.4",
 		"@socialproof/memory": "0.0.6",
 		"@socialproof/mydata": "0.0.4",
-		"@socialproof/myso": "0.0.4",
+		"@socialproof/myso": "0.1.1",
 		"@socialproof/myso-messaging-stack": "0.3.3",
 		"@socialproof/myso-mls": "0.1.0",
 		"@socialproof/walletconnect-wallet": "0.0.4",
