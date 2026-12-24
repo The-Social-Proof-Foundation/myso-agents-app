@@ -1,4 +1,4 @@
-/** Salt service origin. The public routes are `/zklogin-salt` and `/zklogin-address`, not under `/salt`. */
+/** Salt service origin. The public routes are `/zklogin-salt` and `/account`, not under `/salt`. */
 export function zkLoginSaltOrigin(): string {
     const raw = process.env.MYSOCIAL_SALT_API_URL || process.env.NEXT_PUBLIC_MYSOCIAL_SALT_URL || "https://salt.testnet.mysocial.network";
     return raw.trim().replace(/\/+$/, "").replace(/\/salt$/, "");

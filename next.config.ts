@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
     // Development request URLs include OAuth codes/state. Do not forward those
     // URLs or Server Function arguments into terminal/desktop log files.
     logging: false,
+	experimental: {
+		agentUpgrade: "security",
+	},
 	// Desktop target (Electron wrapper, 2026-09-17): standalone output = a
 	// self-contained .next/standalone/server.js the Electron shell spawns
 	// on 127.0.0.1. Harmless for plain web deploys (extra build output).

@@ -5,7 +5,6 @@ import {
     generateNonce,
     generateRandomness,
     getExtendedEphemeralPublicKey,
-    jwtToAddress,
 } from "@socialproof/myso/zklogin";
 
 const DEFAULT_MAX_EPOCH_DELTA = 30;
@@ -31,8 +30,8 @@ export async function beginZkLoginNonce(): Promise<string> {
 }
 
 /**
- * Prove the OAuth login and return the official zkLogin address.
- * The address is recomputed by the salt service after the prover accepts the proof.
+ * Prove the OAuth login and return the official account address.
+ * The server reads it from the salt service and checks that this login is a member of the account.
  */
 export async function proveZkLoginAddress(jwt: string, accessToken: string): Promise<string> {
     const active = pending;
@@ -43,7 +42,6 @@ export async function proveZkLoginAddress(jwt: string, accessToken: string): Pro
     if (!decoded.sub || !decoded.iss || !decoded.aud) throw new Error("OAuth token is missing zkLogin claims.");
     const salt = await saltFor(accessToken, decoded.iss, decoded.aud);
     const addressSeed = genAddressSeed(salt, "sub", decoded.sub, decoded.aud).toString();
-    const localAddress = jwtToAddress(jwt, salt, false);
     const prove = await fetch("/api/zklogin/prove", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -70,10 +68,7 @@ export async function proveZkLoginAddress(jwt: string, accessToken: string): Pro
     });
     const derived = (await bound.json().catch(() => ({}))) as { address?: string; error?: string };
     if (!bound.ok || typeof derived.address !== "string") {
-        throw new Error(derived.error || `Could not bind the zkLogin address (${bound.status}).`);
-    }
-    if (derived.address.toLowerCase() !== localAddress.toLowerCase()) {
-        throw new Error("Salt address did not match the zkLogin wallet address.");
+        throw new Error(derived.error || `Could not load your MySocial account (${bound.status}).`);
     }
     pending = null;
     return derived.address;

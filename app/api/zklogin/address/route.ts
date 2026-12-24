@@ -1,4 +1,4 @@
-import { computeZkLoginAddress } from "@socialproof/myso/zklogin";
+import { genAddressSeed } from "@socialproof/myso/zklogin";
 import { NextResponse } from "next/server";
 import { zkLoginSaltOrigin } from "@/src/server/zklogin-service";
 
@@ -9,7 +9,10 @@ function jwtPayload(token: string): { sub?: string; iss?: string; aud?: string |
     return JSON.parse(json) as { sub?: string; iss?: string; aud?: string | string[] };
 }
 
-/** Recompute the zkLogin address from the stored salt and bind it. The client address is not trusted. */
+/**
+ * Return the official account address for this sign-in. zkLogin is one member of a social account, so the
+ * raw zkLogin address is not the account address. The account must carry this login's address seed.
+ */
 export async function POST(request: Request) {
     const authorization = request.headers.get("authorization");
     if (!authorization?.toLowerCase().startsWith("bearer ")) {
@@ -40,20 +43,18 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "OAuth token does not match this zkLogin account" }, { status: 403 });
         }
     }
-    const address = computeZkLoginAddress({
-        claimName: "sub",
-        claimValue,
-        iss: saltRow.iss,
-        aud: saltRow.aud,
-        userSalt: saltRow.salt,
-        legacyAddress: false,
-    });
-    const saved = await fetch(`${zkLoginSaltOrigin()}/zklogin-address`, {
-        method: "POST",
-        headers: { authorization, "content-type": "application/json" },
-        body: JSON.stringify({ address }),
+    const accountResponse = await fetch(`${zkLoginSaltOrigin()}/account`, {
+        headers: { authorization },
         cache: "no-store",
     });
-    if (!saved.ok) return new NextResponse(await saved.text(), { status: saved.status });
-    return NextResponse.json({ address });
+    if (accountResponse.status === 404) {
+        return NextResponse.json({ error: "Create your account in the MySocial app first, then sign in here." }, { status: 404 });
+    }
+    if (!accountResponse.ok) return NextResponse.json({ error: "Could not load your MySocial account." }, { status: accountResponse.status });
+    const account = (await accountResponse.json()) as { address?: string; kind?: string; members?: { zkLogin?: { addressSeed?: string } } };
+    const addressSeed = genAddressSeed(saltRow.salt, "sub", claimValue, saltRow.aud).toString();
+    if (!account.address || account.kind !== "social" || account.members?.zkLogin?.addressSeed !== addressSeed) {
+        return NextResponse.json({ error: "This account's sign-in doesn't match its zkLogin member." }, { status: 403 });
+    }
+    return NextResponse.json({ address: account.address });
 }
